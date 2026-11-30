@@ -1,7 +1,7 @@
 {
   "name": "dsh-session-brief",
-  "version": "0.1.0",
-  "description": "A zero-LLM session brief for DeepSeek Harness: goal, progress, files, failures and open items, a one-click handoff, and a private journal the next session can resume from.",
+  "version": "0.2.0",
+  "description": "A zero-LLM session brief for DeepSeek Harness: a live Session Pulse dashboard (turn, token, file and failure charts), a copyable handoff, and a private journal the next session can resume from.",
   "type": "module",
   "license": "MIT",
   "author": "liguanchen",
@@ -19,7 +19,10 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "docs",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "docs/BETTER-SIDEBAR.md",
+    "docs/preview.svg",
     "README.md",
     "README.zh.md",
     "CHANGELOG.md",
@@ -34,6 +37,8 @@
     "handoff",
     "journal",
     "resume",
+    "dashboard",
+    "charts",
     "better-sidebar"
   ],
   "engines": {
@@ -45,7 +50,7 @@
   },
   "scripts": {
     "test": "node --test --import ./test-support/register.mjs",
-    "pack:check": "npm pack --dry-run"
+    "pack:check": "node scripts/pack-check.mjs"
   },
   "publishConfig": {
     "access": "public"

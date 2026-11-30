@@ -26,6 +26,27 @@
 
 两种形态读同一份 `sessionBrief` 投影。
 
+## 仪表盘
+
+两种形态都是同一份简报，渲染成一块紧凑的仪表盘：
+
+![Session Pulse 仪表盘：Hero 事实栏、四个带微型图表的 KPI、回合脉搏图、Token 环形图、文件排行与失败构成](docs/preview.svg)
+
+图表编码与出现位置见 [docs/DETAIL.zh.md](docs/DETAIL.zh.md)。
+
+- **Hero**：标题、目标、实时状态点，以及一条事实栏（活跃时长、平均回合、工具调用、回合数）。
+- **KPI 卡片**：回合数配工具 sparkline、文件数配编辑 sparkline、失败数配硬/软分段条、
+  token 配合计小环。
+- **回合脉搏**：每个回合一根柱子；高度是工具调用数，颜色是结果，失败回合顶部有红点。
+  悬停或聚焦可看输入、时长与失败数。
+- **Token 构成**：输入 / 输出 / 缓存读 / 缓存写的环形图，带数值与百分比。
+- **文件排行**：编辑次数最多的文件，带次数与操作徽标。
+- **失败构成**：未解决失败的硬/软堆叠条，下面是失败列表（已解决的不会算作未解决）。
+- **时间线**：最新在前，按结果着色，带时长与工具/失败数。
+
+图表全部用 div + SVG 手绘（无图表库、无构建），只使用 DSH 主题变量；侧栏标签页自动变单列，
+并遵循 `prefers-reduced-motion`。
+
 ## 它做什么
 
 | 部分 | 行为 |
@@ -105,7 +126,7 @@ dsh plugin --profile <profile> add dsh-session-brief
 ## 实现
 
 - **Host**：`sessionBrief` 投影（`sessionProjections`）折叠已提交事件；`turn/end` 监听写日志；`agent/created` 监听用 `createUserMessage` + `agent.inject` 注入续接上下文，source kind 为 `session-brief`，因此 Chat 会把它渲染成可见的 context 行；`/brief` 是 host 命令。
-- **Client**：有 `ctx.betterSidebar` 时注册标签页；否则注册 `conversation.session.header.utilities` 药丸 + `shell.overlay` 面板。同一份投影视图，无 RPC、无轮询。
+- **Client**：有 `ctx.betterSidebar` 时注册标签页；否则注册 `conversation.session.header.utilities` 药丸 + `shell.overlay` 面板。同一份投影视图，无 RPC、无轮询；图表全部是主题变量手绘的 div/SVG，不依赖图表库。
 - fork 会话跳过继承前缀（与官方 action-card 投影一致）；子 agent 会话不写日志、不注入。
 
 ## 已知限制
@@ -120,7 +141,7 @@ dsh plugin --profile <profile> add dsh-session-brief
 ## 开发
 
 ```sh
-node --test          # 81 条单测
+npm test             # 98 条单测
 npm run pack:check   # 检查 tarball 内容
 ```
 

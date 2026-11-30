@@ -4,13 +4,15 @@
 
 ```sh
 cd <this repo>
-node --test
+npm test
 npm run pack:check
 ```
 
-- [ ] 80 tests green
+- [ ] 98 tests green
 - [ ] tarball contains `index.js`, `src`, `client.js`, `cordis.patch.yml`, `locale`, `icon.svg`,
-      `docs`, the READMEs and the CHANGELOG
+      the two DETAIL docs, `docs/BETTER-SIDEBAR.md`, `docs/preview.svg`, the READMEs and the CHANGELOG
+- [ ] `npm run pack:check` rejects `test/`, `scripts/`, `.github/`, `docs/pr-body.md`,
+      `docs/RELEASE.md` and `docs/awesome-entry.yml`
 
 ## 2. Publish to npm (needs your account)
 
@@ -47,14 +49,16 @@ distribution comes from: the host has ~342K monthly downloads.
 dsh plugin --profile market-check add dsh-session-brief
 ```
 
-In a clean profile: install → enable → run three turns → open the brief → copy the handoff →
-start a new session in the same workspace and confirm the journal context line. Then
-`/brief resume off` and confirm it no longer injects.
+In a clean profile: install → enable → run three turns → open the brief → check the hero, the
+four KPI tiles, the turn pulse, the token donut, the file ranking and the failure card → copy the
+handoff → start a new session in the same workspace and confirm the journal context line. Then
+`/brief resume off` and confirm it no longer injects. Repeat at a 380 px sidebar width and with
+**Reduce motion** enabled.
 
 ## 6. Later versions
 
 1. Bump `version`, add a `CHANGELOG.md` section.
-2. `node --test`, `npm publish`, `gh release create v<version>`.
+2. `npm test`, `npm run pack:check`, `npm publish`, `gh release create v<version>`.
 3. The market picks up the new npm version automatically.
 
 ## 7. Kill line

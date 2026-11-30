@@ -143,6 +143,7 @@ function stats(value) {
     hardFailures: num(record.hardFailures),
     turnErrors: num(record.turnErrors),
     commands: num(record.commands),
+    ms: num(record.ms),
     tokens: tokens(record.tokens),
   }
 }

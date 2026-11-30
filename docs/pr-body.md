@@ -13,12 +13,19 @@ receives the previous journal as a visible context line (≤1200 chars, once per
 log mutation. Journals are private by default (`workspace` mode is opt-in and writes a
 `.dsh/.gitignore`); common secret shapes are masked before truncation.
 
+**The dashboard.** Every surface renders the same Session Pulse dashboard: a hero with a fact
+strip, four KPI tiles with micro-charts (tool sparkline, edit sparkline, hard/soft split,
+token mini-donut), a turn pulse chart (height = tools, color = outcome), a token-mix donut, a
+top-files ranking and a hard/soft open-failure bar with the failure list. The panel uses two
+chart columns, the sidebar tab collapses to one, and `prefers-reduced-motion` disables the
+entrance animations. No chart library, no build, no network; all colors are DSH theme tokens.
+
 **Verified locally.** The fold was checked against a real 1,752-event session: goal, 6 turns, 31
 files, 9 failures (after fixing exit-code detection), token breakdown and outcomes now match the
-log. Fork-inherited events are skipped like the official action-card projection. 80 unit tests
-cover failure levels, apply_patch, compaction, journal safety and resume selection. The host row
-applies on DSH Desktop 0.2.3-alpha.2 and both client surfaces register (`session-brief` in the
-session header utilities, `session-brief-panel` in `shell.overlay`).
+log. Fork-inherited events are skipped like the official action-card projection. 98 unit tests
+cover failure levels, apply_patch, compaction, journal safety, resume selection and the chart
+geometry. The host row applies on DSH Desktop 0.2.3-alpha.2 and both client surfaces register
+(`session-brief` in the session header utilities, `session-brief-panel` in `shell.overlay`).
 
 **Install.** `dsh plugin add dsh-session-brief`. Plain ESM, zero runtime dependencies, no build.
 

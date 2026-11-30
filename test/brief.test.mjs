@@ -70,6 +70,13 @@ test('usage keeps input, output and cache parts', () => {
   assert.equal(state.stats.tokens.total, 115)
 })
 
+test('stats.ms accumulates ended turn durations exactly once', () => {
+  const state = fold(simpleTurn(1, 'a', 'b', 1))
+  assert.equal(state.stats.ms, 3)
+  const duplicate = applyBrief(state, ev('turn/end', { turn: 1, reason: { kind: 'completed' } }, 4))
+  assert.equal(duplicate.stats.ms, 3)
+})
+
 test('a shell exit code is a failure even when isError is false', () => {
   const state = fold([
     ev('turn/start', { turn: 1 }, 1),

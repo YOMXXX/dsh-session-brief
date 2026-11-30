@@ -2,6 +2,27 @@
 
 Keep a Changelog; semantic versioning.
 
+## 0.2.0 — 2026-11-30
+
+The Session Pulse UI.
+
+- **Hero + facts**: gradient header with a live status dot, title, goal and a fact strip
+  (active time, average turn, tool calls, turns).
+- **KPI micro-charts**: four tiles with an animated count-up, a tool sparkline, a file-edit
+  sparkline, a hard/soft failure split bar and a token mini-donut.
+- **Turn pulse chart**: one bar per turn, height = tool calls, color = outcome, red pips on
+  failed turns, and a hover/focus caption with the prompt, duration and failures.
+- **Token mix donut**: input / output / cache-read / cache-write arcs with a legend, values and
+  percentages; animated arcs that respect `prefers-reduced-motion`.
+- **Top files and failure mix**: ranked edit bars with op badges, plus a hard/soft stacked
+  bar for open failures and the failure list in the same card.
+- **Timeline**: newest first, outcome-colored, with duration and tool/failure counts.
+- **Responsive and accessible**: two chart columns in the panel, one in the sidebar tab, a
+  two-column KPI grid under 520px, keyboard focus states, localized labels, theme-token colors,
+  and a reduced-motion media query.
+- 98 unit tests (17 new: chart axes, sparkline geometry, donut arcs, token segments, failure
+  splits, file ranking, formatters, end-state labels, and the whole-session `stats.ms`).
+
 ## 0.1.0 — 2026-11-30
 
 First release.

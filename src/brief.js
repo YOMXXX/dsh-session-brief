@@ -74,6 +74,7 @@ export function initBrief(header, inheritedEventCount = 0) {
       hardFailures: 0,
       turnErrors: 0,
       commands: 0,
+      ms: 0,
       tokens: { ...EMPTY_TOKENS },
     },
     totals: { turns: 0, files: 0, failures: 0, commands: 0, todos: 0 },
@@ -353,10 +354,15 @@ export function applyBrief(state, event) {
       }
       if (kind === 'interrupted') turn.interrupted = true
       const counted = kind === 'error' || kind === 'blocked' || kind === 'max-tokens'
+      const previousMs = state.turns[index]?.ms ?? 0
       return touch({
         ...replaceTurn(state, index, turn),
         openTurn: null,
-        stats: counted ? { ...state.stats, turnErrors: state.stats.turnErrors + 1 } : state.stats,
+        stats: {
+          ...state.stats,
+          ms: state.stats.ms + Math.max(0, turn.ms - previousMs),
+          ...(counted ? { turnErrors: state.stats.turnErrors + 1 } : {}),
+        },
       }, time)
     }
     case 'user/message': {

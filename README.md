@@ -32,6 +32,28 @@ log, so it survives fork, replay and a page reload, and it costs nothing until y
 
 Both surfaces read the same `sessionBrief` projection.
 
+## The dashboard
+
+Every surface renders the same brief as a compact dashboard:
+
+![Session Pulse dashboard: hero facts, four KPI tiles with micro-charts, a turn pulse chart, a token donut, a file ranking and a failure mix](docs/preview.svg)
+
+See [docs/DETAIL.md](docs/DETAIL.md) for the surfaces and the chart encodings.
+
+- **Hero** — title, goal, a live status dot and a fact strip (active time, average turn, tool
+  calls, turns).
+- **KPI tiles** — turns with a tool sparkline, files with an edit sparkline, failures with a
+  hard/soft split bar, tokens with a mini-donut.
+- **Turn pulse** — one bar per turn; height is tool calls, color is the outcome, red pips mark
+  failed turns. Hover or focus a bar for the prompt, duration and failures.
+- **Token mix** — input, output, cache-read and cache-write arcs with values and percentages.
+- **Top files** — the most edited files with edit counts and op badges.
+- **Failure mix** — a hard/soft stacked bar for open failures, then the failure list (resolved history is not shown as open).
+- **Timeline** — newest first, outcome-colored, with duration and tool/failure counts.
+
+Charts are hand-drawn with divs and SVG (no chart library, no build), use the DSH theme tokens,
+collapse to one column in the sidebar tab, and honor `prefers-reduced-motion`.
+
 ## What it does
 
 | Piece | Behaviour |
@@ -119,7 +141,7 @@ the local host; read the privacy notes before enabling it.
   Chat layer renders it as a visible context row. `/brief` is a host command.
 - **Client**: the better-sidebar tab when `ctx.betterSidebar` exists, otherwise a
   `conversation.session.header.utilities` chip and a `shell.overlay` panel. One projection view,
-  no RPC, no polling.
+  no RPC, no polling. Charts are hand-drawn divs/SVG with theme tokens; no chart dependency.
 - Forked sessions skip the inherited prefix, exactly like the official action-card projection;
   subagent sessions never write a journal or receive a resume.
 
@@ -139,7 +161,7 @@ the local host; read the privacy notes before enabling it.
 ## Development
 
 ```sh
-node --test          # 81 unit tests
+npm test             # 98 unit tests
 npm run pack:check   # confirm the tarball contents
 ```
 
