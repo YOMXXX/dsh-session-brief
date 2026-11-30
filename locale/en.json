@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Session brief",
+    "description": "A zero-LLM brief of the current session: goal, files, failures, open items and tokens, with a copyable handoff and a private journal the next session can resume from.",
+    "detail": "docs/DETAIL.md"
+  }
+}

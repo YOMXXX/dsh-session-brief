@@ -1,0 +1,5 @@
+# Bundle patch layer: one Host row. The plugin is plain ESM with no build step
+# and no external binary, so the row loads index.js directly.
+- insert:
+    - id: dsh-session-brief
+      name: dsh-session-brief

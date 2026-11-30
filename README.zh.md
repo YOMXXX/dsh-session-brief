@@ -1,0 +1,134 @@
+# dsh-session-brief
+
+[English](README.md) | [中文](README.zh.md)
+
+给 [DeepSeek Harness](https://www.deepseek.com/harness/) 的**零模型会话简报**：每个会话自动写下自己的目标、进展、改动文件、失败、待办和 token；一眼看清工作状态，一键复制交接稿，下一个会话还能从私密日志自动接上。
+
+```
+会话简报
+目标：发布插件并修完 QA 发现的问题
+6 回合 · 47 分钟 · 18 个文件 · 2 个失败 · 1.2M token
+待处理
+  ● M4 发布清单（进行中）
+  ● `pnpm test` — AssertionError: expected 1（需复核）
+发生了什么
+  #6  修 journal 竞态 → 完成 · 8 分钟 · 12 个工具
+  #5  用真实日志复核折叠规则 → 发现 3 个失败 · 21 分钟 · 19 个工具
+改动的文件   src/brief.js ×4   src/journal.js ×2   client.js ×3
+```
+
+不调模型、不做 embedding、不发网络请求。简报由已提交的会话日志折叠而来，因此 fork、重放、刷新页面后依然正确；不打开就不花任何 token。
+
+## 出现位置
+
+- **better-sidebar 标签页（推荐）**：装了 [`dsh-better-sidebar`](https://www.npmjs.com/package/dsh-better-sidebar) 时，简报是文件树、终端旁边的一个常驻侧栏页面。
+- **会话标题栏药丸（回退）**：没装 better-sidebar 时，标题栏右侧出现一个小药丸，点开是全屏面板。
+
+两种形态读同一份 `sessionBrief` 投影。
+
+## 它做什么
+
+| 部分 | 行为 |
+|---|---|
+| 目标 | 会话里第一条真正的用户输入（系统提示、注入上下文不计） |
+| 回合 | 起止、时长、首末两条输入、工具数、失败数 |
+| 文件 | 文件工具（`write` / `edit` / `apply_patch` / `str_replace_editor`）实际写成功的文件，含编辑次数、移动/删除 |
+| 失败 | `isError`、结构化工具错误、**shell `[exit code: N]`** 与 `meta.stopped`；分 `soft`（read/grep 的探索性未命中）与 `hard`（测试、构建、写入）；同一命令后来成功会把旧失败标为已解决 |
+| 用量 | 输入 / 输出 / 缓存命中 / 缓存写入，保留官方 total |
+| 待处理 | pending todo、未解决的 hard 失败、以 error/blocked/max-tokens 结束的回合、进行中的计划模式 |
+| 交接稿 | 一键复制的 Markdown：目标、时间线、文件、失败、续接提示 |
+| 日志 | 默认写到 `~/.dsh/session-brief/<workspace-key>/`，在回合结束时更新 |
+| 续接 | 同一工作区的新会话会把上一条日志作为可见的 context 行注入（≤1200 字符、每会话一次、可关） |
+
+## 它永远不做
+
+- **不调模型**：同一份日志永远折叠出同一份简报。
+- **不联网**、不依赖外部二进制。
+- **不改会话日志**、不新增事件类型。
+- **默认不写工作区**：日志放 home；写进仓库是可选项。
+- **不让密钥进简报**：常见密钥形态、JSON 键值、私钥块、JWT、URL 凭据、邮箱都会在截断前打码；日志文件权限 0600。
+
+## 安装
+
+DSH 里：**Plugins → Add plugin →** 搜 `dsh-session-brief` → **Install**，然后启用。
+
+命令行：
+
+```sh
+dsh plugin --profile <profile> add dsh-session-brief
+```
+
+纯 ESM：无构建、无安装脚本、无外部二进制。
+
+## 使用
+
+- 打开标签页（better-sidebar），或点标题栏药丸。
+- **复制交接稿**会把 Markdown 放进剪贴板；粘到新会话即可续上。
+- 会话里输入 `/brief`：
+
+| 命令 | 结果 |
+|---|---|
+| `/brief` | 数字、日志模式与续接状态 |
+| `/brief markdown` | 把完整交接稿打印到会话里 |
+| `/brief journal [private\|workspace\|off]` | 切换本进程的日志位置 |
+| `/brief resume on\|off` | 切换本进程的自动续接 |
+| `/brief on\|off` | 总开关 |
+
+运行时开关到进程重启为止；持久化请改 patch 配置。
+
+## 配置
+
+在 profile 的 `cordis.patch.yml` 里改这一行：
+
+```yaml
+- id: dsh-session-brief
+  name: dsh-session-brief
+  config:
+    journalMode: private
+    resume: true
+```
+
+| 键 | 默认 | 含义 |
+|---|---|---|
+| `enabled` | `true` | 总开关；false 时无日志、无注入、无 UI 数据 |
+| `journalMode` | `private` | `private`（`~/.dsh/session-brief`）、`workspace`（`.dsh/journal`）、`off` |
+| `journalMinTurns` | `3` | 少于该回合数不落盘 |
+| `resume` | `true` | 新会话注入上一条日志 |
+| `resumeWithinDays` | `7` | 超期日志不注入 |
+| `resumeMinTurns` | `3` | 少于该回合数不注入 |
+| `resumeMaxChars` | `1200` | 注入上下文上限 |
+| `includeCommands` | `true` | 日志/交接稿记录命令 |
+| `includeFiles` | `true` | 日志/交接稿记录文件 |
+
+想让日志跟着仓库走（可提交、可分享）就设 `journalMode: workspace`；该模式会写 `.dsh/.gitignore`，非本地目录会跳过。开启前请读隐私说明。
+
+## 实现
+
+- **Host**：`sessionBrief` 投影（`sessionProjections`）折叠已提交事件；`turn/end` 监听写日志；`agent/created` 监听用 `createUserMessage` + `agent.inject` 注入续接上下文，source kind 为 `session-brief`，因此 Chat 会把它渲染成可见的 context 行；`/brief` 是 host 命令。
+- **Client**：有 `ctx.betterSidebar` 时注册标签页；否则注册 `conversation.session.header.utilities` 药丸 + `shell.overlay` 面板。同一份投影视图，无 RPC、无轮询。
+- fork 会话跳过继承前缀（与官方 action-card 投影一致）；子 agent 会话不写日志、不注入。
+
+## 已知限制
+
+- **shell 改动不可见**：`sed -i`、`> file`、`mv`、`git apply`、脚本或子 agent 写的内容不会出现在「改动的文件」里；面板会明确说明。
+- **fork 历史不计入**：分支会话的简报只覆盖它自己的回合。
+- **远程工作区日志在本机**：私密日志在运行 DSH 的机器上；`workspace` 模式在非本地目录会跳过。
+- **续接是提示不是总结**：只带上一会话的目标、最后结果、待办与文件路径，不虚构日志里没有的决策。
+- **工作区不可写**时不落日志，面板仍可用。
+- 仓库模式可能被 `git add -A` 扫进提交；插件会写警告和 `.dsh/.gitignore`，开启前请先检查仓库。
+
+## 开发
+
+```sh
+node --test          # 81 条单测
+npm run pack:check   # 检查 tarball 内容
+```
+
+## 兼容
+
+- DSH `^0.2.3-alpha.2`；已在 DSH Desktop `0.2.3-alpha.2`（macOS）验证。
+- 可选 [`dsh-better-sidebar`](https://www.npmjs.com/package/dsh-better-sidebar) `^0.33.0` 提供侧栏标签页；没有它时药丸与面板照常工作。
+
+## License
+
+MIT

@@ -1,0 +1,8 @@
+# Submission file for https://github.com/awesome-dsh-plugin/awesome-dsh-plugin
+# Target path: data/plugins/YOMXXX__dsh-session-brief.yml
+url: https://github.com/YOMXXX/dsh-session-brief
+name: YOMXXX/dsh-session-brief
+category: session
+description:
+  en: 'A zero-LLM session brief for DeepSeek Harness: goal, turns, files, failures, open items and token breakdown folded from the committed log, a copyable handoff, and a private journal the next session in the same workspace can resume from. Optional better-sidebar tab.'
+  zh: '给 DSH 的零模型会话简报：从已提交日志折叠出目标、回合、改动文件、失败、待办与 token，一键复制交接稿；私密日志让同一工作区的下一个会话自动接上。可选 better-sidebar 标签页。'
