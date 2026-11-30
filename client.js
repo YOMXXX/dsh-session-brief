@@ -468,13 +468,14 @@ window.__ModuleLoader__.load({
 
     function ChipReader(props) {
       const open = useOpen()
+      const translate = useExternal((state) => state.translate)
       const projected = props.useProjection(KEY, (value) => value)
       const data = projected ?? undefined
       React.useEffect(() => {
         if (data !== undefined) setData(data)
       }, [projected])
       if (data === undefined) return null
-      return h(ChipView, { data, open, t: store.translate })
+      return h(ChipView, { data, open, t: translate })
     }
 
     function BriefChip(props) {

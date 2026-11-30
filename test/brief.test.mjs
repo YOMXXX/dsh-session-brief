@@ -256,6 +256,7 @@ test('freezeAtTurn excludes later turns and keeps counters consistent', () => {
   assert.equal(frozen.turns.length, 1)
   assert.equal(frozen.stats.turns, 1)
   assert.equal(frozen.stats.files, 0)
+  assert.ok(frozen.stats.ms >= 0)
 })
 
 test('the state and view schemas sanitize foreign values', () => {

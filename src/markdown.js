@@ -152,6 +152,11 @@ export function journalMarkdown(input, meta = {}) {
   lines.push('', '## Failed calls')
   if (failures.length === 0) lines.push('- none recorded')
   for (const failure of failures) lines.push(`- ${inline(failure.label, 120)} — ${inline(failure.reason, 160)} (${failure.severity ?? 'hard'})`)
+  const commands = Array.isArray(input.commands) ? input.commands.slice(-10) : []
+  if (commands.length > 0) {
+    lines.push('', '## Commands')
+    for (const command of commands) lines.push(`- **${number(command.turn)}** \`${escapeInline(command.text)}\`${command.failed ? ' (failed)' : ''}`)
+  }
   lines.push('', '## Tokens', `- ${tokenLine(input.stats?.tokens)}`, '')
   lines.push('## Resume')
   for (const line of resumeLines(input, cwd)) lines.push(line)

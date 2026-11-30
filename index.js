@@ -131,6 +131,8 @@ export function apply(ctx, config) {
             open: openItems(state),
             previousHash: journalHashes.get(session.id),
             createdAt: session.header.createdAt,
+            includeCommands: resolved.includeCommands,
+            includeFiles: resolved.includeFiles,
           })
           if (result !== null) journalHashes.set(session.id, result.hash)
         } catch (error) {

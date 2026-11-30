@@ -556,20 +556,19 @@ export function applyBrief(state, event) {
 export function openItems(state) {
   const items = []
   if (state.planMode) items.push({ kind: 'plan', text: 'Plan mode is active.' })
-  for (const todo of state.todos) {
-    if (items.length >= 8) break
-    if (todo.status === 'pending' || todo.status === 'in_progress') {
-      items.push({ kind: 'todo', text: oneLine(todo.content, 140) })
-    }
-  }
-  const hard = state.failures.filter((failure) => !failure.resolved && failure.severity === 'hard').slice(-4).reverse()
+  const hard = state.failures.filter((failure) => !failure.resolved && failure.severity === 'hard').slice(-3).reverse()
   for (const failure of hard) {
-    if (items.length >= 8) break
     items.push({ kind: 'failure', text: oneLine(`${failure.label} — ${failure.reason}`, 140) })
   }
   const last = state.turns[state.turns.length - 1]
   if (last !== undefined && last.end !== 'open' && last.end !== 'completed' && last.end !== 'forked') {
     items.push({ kind: 'turn', text: `Last turn ended: ${last.end}${last.errorCode === null ? '' : ` (${last.errorCode})`}` })
+  }
+  for (const todo of state.todos) {
+    if (items.length >= 8) break
+    if (todo.status === 'pending' || todo.status === 'in_progress') {
+      items.push({ kind: 'todo', text: oneLine(todo.content, 140) })
+    }
   }
   return items.slice(0, 8)
 }
@@ -638,7 +637,7 @@ export function createView(config) {
       stats: state.stats,
       open,
       turns: state.turns,
-      files: state.files,
+      files: config.includeFiles === false ? [] : state.files,
       failures: state.failures,
       cwd,
       subagent: state.subagent,
@@ -697,6 +696,7 @@ export function freezeAtTurn(state, turn) {
       hardFailures: turns.reduce((sum, entry) => sum + entry.hardFails, 0),
       turnErrors: turns.filter((entry) => entry.end === 'error' || entry.end === 'blocked' || entry.end === 'max-tokens').length,
       commands: commands.length,
+      ms: turns.reduce((sum, entry) => sum + Math.max(0, entry.ms), 0),
       tokens,
     },
     totals: {
