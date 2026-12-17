@@ -206,6 +206,7 @@ export const ViewSchema = {
       planMode: bool(record.planMode),
       subagent: bool(record.subagent),
       fork: bool(record.fork),
+      compactions: num(record.compactions),
       stats: stats(record.stats),
       totals: totals(record.totals),
       open: Array.isArray(record.open) ? record.open.slice(0, 8).map(openItem) : [],

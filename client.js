@@ -1,9 +1,8 @@
 /**
  * dsh-session-brief — browser half.
  *
- * One projection view feeds three surfaces: the better-sidebar tab (when that
- * plugin is installed), a compact chip in the session header, and the full
- * panel it opens in `shell.overlay`. No RPC, no polling.
+ * One projection view feeds the native right-sidebar tab, a compact chip in the
+ * session header, and the full overlay fallback panel. No RPC, no polling.
  *
  * The brief is a tiny dashboard: a hero, four KPI tiles with micro-charts, a
  * turn pulse chart, a token donut, a file ranking and a failure mix. Every
@@ -27,6 +26,7 @@ window.__ModuleLoader__.load({
       fork: false,
       stats: { turns: 0, tools: 0, edits: 0, files: 0, failures: 0, hardFailures: 0, turnErrors: 0, commands: 0, ms: 0, tokens: {} },
       totals: { turns: 0, files: 0, failures: 0, commands: 0, todos: 0 },
+      compactions: 0,
       open: [],
       turns: [],
       files: [],
@@ -65,7 +65,19 @@ window.__ModuleLoader__.load({
         filesNote: 'bash / external processes / subagent edits are not tracked',
         footer: 'Copy the handoff into a new session, or turn on resume to inject it automatically.',
         tab: 'Brief',
-        tabEmpty: 'Open this session to load its brief.',
+        tabEmpty: 'Waiting for this session’s brief…',
+        guideDescription: 'Where this session stands: goal, turns, files, failures and open items.',
+        resumeOrigin: 'Resumed from the previous session brief',
+        openBrief: 'Open the session brief',
+        search: 'Find a turn',
+        filterAll: 'All',
+        filterFailures: 'Failures',
+        filterEdits: 'Edits',
+        filterCompacted: 'Compacted',
+        noMatches: 'No turns match this filter.',
+        compacted: 'compacted',
+        compactions: 'Compactions',
+        cacheReuse: 'cache reuse',
         plans: 'Plan mode is active',
         subagent: 'subagent session',
         fork: 'fork — inherited turns are excluded',
@@ -122,7 +134,19 @@ window.__ModuleLoader__.load({
         filesNote: 'bash / 外部进程 / 子 agent 的改动无法追踪',
         footer: '可以把交接稿粘贴到新会话，或开启续接自动注入。',
         tab: '简报',
-        tabEmpty: '打开这个会话后即可加载简报。',
+        tabEmpty: '正在等待这个会话的简报…',
+        guideDescription: '看清会话进度：目标、回合、文件、失败和待处理项。',
+        resumeOrigin: '已从上一份会话简报续接',
+        openBrief: '打开会话简报',
+        search: '查找回合',
+        filterAll: '全部',
+        filterFailures: '失败',
+        filterEdits: '编辑',
+        filterCompacted: '已压缩',
+        noMatches: '没有符合条件的回合。',
+        compacted: '已压缩',
+        compactions: '压缩',
+        cacheReuse: '缓存复用',
         plans: '计划模式进行中',
         subagent: '子 agent 会话',
         fork: '分支会话——继承的回合不计入',
@@ -159,19 +183,19 @@ window.__ModuleLoader__.load({
 .dsb-chip,.dsb-card,.dsb-tab,.dsb-hero,.dsb-kpi,.dsb-chart,.dsb-foot,.dsb-btn,.dsb-close,.dsb-pulse-col,.dsb-pill{box-sizing:border-box}
 .dsb-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:7px;border:1px solid var(--dsw-alias-border-l2);background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11.5px;line-height:1;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease,box-shadow .15s ease}
 .dsb-chip:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
-.dsb-chip[data-open="true"]{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary);box-shadow:0 0 0 2px var(--dsw-alias-accent-soft,rgba(65,118,230,.12))}
+.dsb-chip[data-open="true"]{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-brand-primary) 12%,transparent)}
 .dsb-chip:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsb-chip svg{display:block;flex:none}
 .dsb-chip-count{font-variant-numeric:tabular-nums;font-weight:600;color:var(--dsw-alias-label-primary)}
 .dsb-dot{width:6px;height:6px;border-radius:999px;flex:none;background:var(--dsw-alias-state-success-primary)}
 .dsb-dot[data-tone="warn"]{background:var(--dsw-alias-state-warn-primary)}
 .dsb-dot[data-tone="error"]{background:var(--dsw-alias-state-error-primary)}
-.dsb-overlay{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--dsw-alias-bg-mask-1,rgba(0,0,0,.42));backdrop-filter:blur(3px);animation:dsb-fade .18s ease-out;pointer-events:auto}
+.dsb-overlay{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--dsw-alias-bg-base) 55%,transparent);backdrop-filter:blur(3px);animation:dsb-fade .18s ease-out;pointer-events:auto}
 .dsb-card{--dsb-pad:22px;width:min(860px,calc(100vw - 40px));max-height:min(86vh,900px);overflow:auto;border-radius:18px;border:1px solid var(--dsw-alias-border-l2);background:linear-gradient(180deg,var(--dsw-alias-bg-layer-1),var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-label-primary);box-shadow:0 24px 60px -20px rgba(0,0,0,.35);padding:var(--dsb-pad) var(--dsb-pad) 0;animation:dsb-pop .22s cubic-bezier(.2,.8,.2,1);outline:none}
 .dsb-tab{--dsb-pad:14px;display:flex;flex-direction:column;height:100%;min-height:0;overflow:auto;padding:var(--dsb-pad) var(--dsb-pad) 0;gap:4px;font-size:12px}
-.dsb-hero{position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--dsw-alias-border-l2);padding:16px 18px;background:radial-gradient(120% 160% at 0% 0%,var(--dsw-alias-accent-soft,rgba(65,118,230,.12)),transparent 58%),linear-gradient(135deg,var(--dsw-alias-bg-layer-2),var(--dsw-alias-bg-layer-1) 62%)}
+.dsb-hero{position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--dsw-alias-border-l2);padding:16px 18px;background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--dsw-alias-brand-primary) 12%,transparent),transparent 58%),linear-gradient(135deg,var(--dsw-alias-bg-layer-2),var(--dsw-alias-bg-layer-1) 62%)}
 .dsb-hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--dsw-alias-border-l1) 1px,transparent 1px),linear-gradient(90deg,var(--dsw-alias-border-l1) 1px,transparent 1px);background-size:24px 24px;opacity:.14;-webkit-mask-image:linear-gradient(180deg,#000,transparent 78%);mask-image:linear-gradient(180deg,#000,transparent 78%)}
-.dsb-hero::after{content:"";position:absolute;right:-48px;top:-72px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,var(--dsw-alias-accent-soft,rgba(65,118,230,.12)),transparent 68%);filter:blur(4px);pointer-events:none;opacity:.9}
+.dsb-hero::after{content:"";position:absolute;right:-48px;top:-72px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--dsw-alias-brand-primary) 12%,transparent),transparent 68%);filter:blur(4px);pointer-events:none;opacity:.9}
 .dsb-hero>*{position:relative;z-index:1}
 .dsb-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
 .dsb-hero-main{min-width:0}
@@ -196,7 +220,7 @@ window.__ModuleLoader__.load({
 .dsb-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:10px;margin-top:13px}
 .dsb-tab .dsb-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .dsb-kpi{position:relative;min-width:0;padding:10px 12px 9px;border-radius:12px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);background:linear-gradient(180deg,color-mix(in srgb,var(--dsw-alias-label-primary) 3%,var(--dsw-alias-bg-layer-2)),var(--dsw-alias-bg-layer-1));overflow:hidden;transition:border-color .2s ease,transform .2s ease}
-.dsb-kpi:hover{border-color:var(--dsw-alias-border-l3);transform:translateY(-1px)}
+.dsb-kpi:hover{border-color:var(--dsw-alias-border-l2);transform:translateY(-1px)}
 .dsb-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--dsb-accent,var(--dsw-alias-brand-primary));opacity:.9}
 .dsb-kpi-label{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dsb-kpi-value{margin-top:4px;font-size:22px;font-weight:690;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;padding-right:46px}
@@ -228,7 +252,7 @@ window.__ModuleLoader__.load({
 .dsb-pulse-caption span{flex:none;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary)}
 .dsb-legend{display:flex;flex-wrap:wrap;gap:5px 11px;margin-top:8px}
 .dsb-legend-item{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;color:var(--dsw-alias-label-secondary)}
-.dsb-legend-dot{width:6px;height:6px;border-radius:2px;flex:none;background:var(--dsb-c,var(--dsw-alias-label-tertiary))}
+.dsb-legend-dot{width:6px;height:6px;border-radius:2px;flex:none;background:var(--dsb-c,var(--dsw-alias-label-secondary))}
 .dsb-donut-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .dsb-donut{position:relative;width:112px;height:112px;flex:none}
 .dsb-donut svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
@@ -253,15 +277,15 @@ window.__ModuleLoader__.load({
 .dsb-file-op[data-op="delete"]{color:var(--dsw-alias-label-secondary);color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,var(--dsw-alias-label-primary));border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 45%,transparent)}
 .dsb-file-op[data-op="move"]{color:var(--dsw-alias-label-secondary);color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 55%,var(--dsw-alias-label-primary));border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent)}
 .dsb-file-count{font-size:10px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
-.dsb-file-bar{grid-column:1/-1;height:4px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.12));overflow:hidden}
+.dsb-file-bar{grid-column:1/-1;height:4px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
 .dsb-file-bar i{display:block;height:100%;width:var(--dsb-w,0%);border-radius:999px;background:linear-gradient(90deg,var(--dsw-alias-brand-primary),var(--dsw-alias-state-success-primary));transform-origin:left;animation:dsb-sweep .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--dsb-i,0)*40ms)}
 .dsb-file-row[data-deleted="true"] .dsb-file-name code{text-decoration:line-through;opacity:.65}
-.dsb-stack{display:flex;height:8px;border-radius:999px;overflow:hidden;gap:1px;background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-layer-2))}
+.dsb-stack{display:flex;height:8px;border-radius:999px;overflow:hidden;gap:1px;background:var(--dsw-alias-bg-layer-2)}
 .dsb-stack i{display:block;flex:0 0 auto;height:100%;width:var(--dsb-w,0%);transform-origin:left;animation:dsb-sweep .55s cubic-bezier(.2,.8,.2,1) both}
 .dsb-stack i[data-kind="hard"]{background:var(--dsw-alias-state-error-primary)}
 .dsb-stack i[data-kind="soft"]{background:var(--dsw-alias-state-warn-primary)}
 .dsb-stack i[data-kind="resolved"]{background:var(--dsw-alias-state-success-primary);opacity:.7}
-.dsb-stack-empty{height:8px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.12));opacity:.6}
+.dsb-stack-empty{height:8px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);opacity:.6}
 .dsb-section{margin-top:16px}
 .dsb-section-title{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:620;letter-spacing:.02em;margin-bottom:7px}
 .dsb-section-title svg{color:var(--dsw-alias-label-secondary)}
@@ -298,7 +322,7 @@ window.__ModuleLoader__.load({
 .dsb-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--dsw-alias-border-l2);background:transparent;color:var(--dsw-alias-label-primary);border-radius:8px;height:28px;padding:0 11px;font:inherit;font-size:11.5px;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
 .dsb-btn:hover{background:var(--dsw-alias-bg-layer-2)}
 .dsb-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
-.dsb-btn[data-primary="true"]{border-color:transparent;background:var(--dsw-alias-brand-primary);background:linear-gradient(135deg,var(--dsw-alias-brand-primary),color-mix(in srgb,var(--dsw-alias-brand-primary) 62%,var(--dsw-alias-state-business-primary)));color:var(--dsw-alias-bg-base);box-shadow:0 6px 16px -8px var(--dsw-alias-brand-primary)}
+.dsb-btn[data-primary="true"]{border-color:transparent;background:var(--dsw-alias-brand-primary);background:linear-gradient(135deg,var(--dsw-alias-brand-primary),color-mix(in srgb,var(--dsw-alias-brand-primary) 62%,var(--dsw-alias-state-success-primary)));color:var(--dsw-alias-bg-base);box-shadow:0 6px 16px -8px var(--dsw-alias-brand-primary)}
 .dsb-btn[data-primary="true"]:hover{filter:brightness(1.06)}
 .dsb-btn[data-state="copied"]{border-color:transparent;background:var(--dsw-alias-state-success-primary);color:#0f1115}
 .dsb-btn[data-state="failed"]{border-color:transparent;background:var(--dsw-alias-state-error-primary);color:#0f1115}
@@ -306,6 +330,21 @@ window.__ModuleLoader__.load({
 .dsb-empty-title{font-size:13px;font-weight:620}
 .dsb-empty-hint{margin-top:6px;font-size:11.5px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
 .dsb-tab-empty{padding:28px 10px;text-align:center;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.6}
+.dsb-native-title{display:inline-flex;align-items:center;gap:6px;min-width:0;color:inherit;font:inherit}
+.dsb-native-title svg{flex:none}
+.dsb-origin{display:inline-flex;align-items:center;gap:6px;margin:0 0 4px;padding:2px 0;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:1.4;cursor:pointer}
+.dsb-origin:hover{color:var(--dsw-alias-label-primary)}
+.dsb-origin:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px;border-radius:4px}
+.dsb-timeline-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.dsb-search{flex:1 1 170px;min-width:110px;height:26px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;outline:none}
+.dsb-search::placeholder{color:var(--dsw-alias-label-secondary)}
+.dsb-search:focus-visible{border-color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-brand-primary) 16%,transparent)}
+.dsb-filter{height:24px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:10px;line-height:1;cursor:pointer}
+.dsb-filter:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.dsb-filter[data-active="true"]{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 12%,transparent)}
+.dsb-filter:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsb-filter-meta{font-size:10px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;margin:0 0 4px}
+.dsb-turn-tag{display:inline-block;margin-left:6px;padding:1px 5px;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;color:var(--dsw-alias-label-secondary);font-size:8.5px;line-height:1.4;letter-spacing:.03em;vertical-align:1px}
 @keyframes dsb-pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes dsb-fade{from{opacity:0}to{opacity:1}}
 @keyframes dsb-rise{from{transform:scaleY(.02);opacity:.35}to{transform:scaleY(1);opacity:.82}}
@@ -403,6 +442,55 @@ window.__ModuleLoader__.load({
       return sum > 0 ? sum : Math.max(0, finite(record.total))
     }
 
+    /** Share of all reported tokens that came from the prompt cache. */
+    function cacheReusePercent(tokens) {
+      const total = tokenTotal(tokens)
+      if (total <= 0) return null
+      const record = tokens !== null && typeof tokens === 'object' ? tokens : {}
+      return Math.max(0, Math.min(100, Math.round((Math.max(0, finite(record.cacheRead)) / total) * 100)))
+    }
+
+    /**
+     * Filter the visible timeline without touching the underlying data.
+     * `query` matches every whitespace-separated term against the prompt,
+     * outcome, edited paths and the commands/failures attached to the turn.
+     */
+    function filterTurns(turns, query, filter = 'all', context = {}) {
+      const list = Array.isArray(turns) ? turns : []
+      const mode = ['all', 'failures', 'edits', 'compacted'].includes(filter) ? filter : 'all'
+      const terms = String(query ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean)
+      const commandsByTurn = new Map()
+      for (const command of Array.isArray(context.commands) ? context.commands : []) {
+        const turn = finite(command?.turn)
+        commandsByTurn.set(turn, `${commandsByTurn.get(turn) ?? ''}\n${command?.text ?? ''}`)
+      }
+      const failuresByTurn = new Map()
+      for (const failure of Array.isArray(context.failures) ? context.failures : []) {
+        const turn = finite(failure?.turn)
+        failuresByTurn.set(turn, `${failuresByTurn.get(turn) ?? ''}\n${failure?.label ?? ''}\n${failure?.reason ?? ''}`)
+      }
+      return list.filter((turn) => {
+        const fails = Math.max(0, finite(turn?.fails))
+        const edits = Array.isArray(turn?.edits) ? turn.edits : []
+        if (mode === 'failures' && fails === 0 && !failuresByTurn.has(finite(turn?.n))) return false
+        if (mode === 'edits' && edits.length === 0) return false
+        if (mode === 'compacted' && turn?.compacted !== true) return false
+        if (terms.length === 0) return true
+        const turnNumber = finite(turn?.n)
+        const haystack = [
+          `#${turnNumber}`,
+          ...(Array.isArray(turn?.prompts) ? turn.prompts : []),
+          turn?.outcome ?? '',
+          turn?.end ?? '',
+          turn?.errorCode ?? '',
+          ...edits,
+          commandsByTurn.get(turnNumber) ?? '',
+          failuresByTurn.get(turnNumber) ?? '',
+        ].join('\n').toLowerCase()
+        return terms.every((term) => haystack.includes(term))
+      })
+    }
+
     /** Hard/soft/resolved split of the visible failure rows. */
     function failureMix(failures) {
       const mix = { hard: 0, soft: 0, resolved: 0, total: 0 }
@@ -468,7 +556,7 @@ window.__ModuleLoader__.load({
     }
 
     const TOKEN_COLORS = {
-      input: 'var(--dsw-alias-state-business-primary)',
+      input: 'var(--dsw-alias-brand-primary)',
       output: 'var(--dsw-alias-brand-primary)',
       cacheRead: 'var(--dsw-alias-state-success-primary)',
       cacheWrite: 'var(--dsw-alias-state-warn-primary)',
@@ -487,6 +575,8 @@ window.__ModuleLoader__.load({
 
     const store = {
       open: false,
+      native: false,
+      openNative: null,
       data: EMPTY,
       translate: (key) => DICT.en[key] ?? key,
       listeners: new Set(),
@@ -502,6 +592,25 @@ window.__ModuleLoader__.load({
       if (store.open === next) return
       store.open = next
       emit()
+    }
+    function setNative(available, opener) {
+      const next = available === true
+      if (store.native === next && store.openNative === opener) return
+      store.native = next
+      store.openNative = next && typeof opener === 'function' ? opener : null
+      emit()
+    }
+    /** Open the official sidebar page when present, otherwise the overlay fallback. */
+    function openBrief() {
+      if (store.native && typeof store.openNative === 'function') {
+        try {
+          store.openNative()
+          return
+        } catch {
+          // Fall through to the overlay when the sidebar service rejects the open.
+        }
+      }
+      setOpen(!store.open)
     }
     function setData(next) {
       // The projection view is cached per state reference, so identity is the
@@ -709,7 +818,7 @@ window.__ModuleLoader__.load({
       if (total === 0) {
         return h('div', { style: { width: 44, height: 6, borderRadius: 999, background: 'var(--dsw-alias-state-success-primary)', opacity: .45 } })
       }
-      return h('div', { style: { display: 'flex', width: 44, height: 6, borderRadius: 999, overflow: 'hidden', gap: 1, background: 'var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-layer-2))' } },
+      return h('div', { style: { display: 'flex', width: 44, height: 6, borderRadius: 999, overflow: 'hidden', gap: 1, background: 'var(--dsw-alias-bg-layer-2)' } },
         props.hard > 0 ? h('i', { style: { display: 'block', height: '100%', width: `${percent(props.hard, total)}%`, background: 'var(--dsw-alias-state-error-primary)' } }) : null,
         props.soft > 0 ? h('i', { style: { display: 'block', height: '100%', width: `${percent(props.soft, total)}%`, background: 'var(--dsw-alias-state-warn-primary)' } }) : null,
       )
@@ -805,6 +914,7 @@ window.__ModuleLoader__.load({
       const t = props.t
       const parts = tokenParts(props.tokens)
       const total = tokenTotal(props.tokens)
+      const cachePct = cacheReusePercent(props.tokens)
       const mounted = useMounted()
       const radius = 46
       const circumference = 2 * Math.PI * radius
@@ -819,7 +929,8 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'dsb-chart' },
         h('div', { className: 'dsb-chart-head' },
           h('div', { className: 'dsb-chart-title' }, h(Icon, { name: 'donut', size: 12 }), t('tokenMix')),
-          h('div', { className: 'dsb-chart-note' }, formatTokens(total)),
+          h('div', { className: 'dsb-chart-note' },
+            `${formatTokens(total)}${cachePct === null ? '' : ` · ${cachePct}% ${t('cacheReuse')}`}`),
         ),
         total === 0
           ? h('div', { className: 'dsb-empty-hint', style: { padding: '14px 0' } }, '—')
@@ -947,30 +1058,73 @@ window.__ModuleLoader__.load({
 
     function Timeline(props) {
       const t = props.t
-      const turns = [...(props.data?.turns ?? [])].reverse()
+      const data = props.data ?? EMPTY
+      const turns = [...(data.turns ?? [])].reverse()
+      const [query, setQuery] = React.useState('')
+      const [filter, setFilter] = React.useState('all')
       if (turns.length === 0) {
         return h('div', { className: 'dsb-section' },
           h(SectionTitle, { icon: 'clock', title: t('happened') }),
           h('div', { className: 'dsb-list' }, h('div', { className: 'dsb-item' }, h('span', { className: 'dsb-item-text' }, t('noTurns')))),
         )
       }
+      const shown = filterTurns(turns, query, filter, {
+        commands: data.commands,
+        failures: data.failures,
+      })
+      const filters = [
+        ['all', 'filterAll'],
+        ['failures', 'filterFailures'],
+        ['edits', 'filterEdits'],
+        ['compacted', 'filterCompacted'],
+      ]
+      const narrowed = String(query).trim() !== '' || filter !== 'all'
       return h('div', { className: 'dsb-section' },
-        h(SectionTitle, { icon: 'clock', title: t('happened'), count: `${turns.length} ${t('turns')}` }),
-        turns.map((turn) => h('div', {
-          key: turn.n,
-          className: 'dsb-turn',
-          'data-tone': turnTone(turn),
-        },
-          h('span', { className: 'dsb-turn-n' }, `#${turn.n}`),
-          h('div', { className: 'dsb-turn-main' },
-            h('div', { className: 'dsb-turn-prompt', title: turn.prompts?.[0] ?? '' }, turn.prompts?.[0] ?? t('noGoal')),
-            h('div', { className: 'dsb-turn-outcome', title: turn.outcome ?? '' }, turn.outcome ?? `${describeEnd(t, turn)}${turn.errorCode ? ` (${turn.errorCode})` : ''}`),
+        h(SectionTitle, { icon: 'clock', title: t('happened'), count: `${shown.length} / ${turns.length}` }),
+        h('div', { className: 'dsb-timeline-tools' },
+          h('input', {
+            type: 'search',
+            className: 'dsb-search',
+            value: query,
+            placeholder: t('search'),
+            'aria-label': t('search'),
+            onChange: (event) => setQuery(event.target.value),
+            onKeyDown: (event) => {
+              if (event.key === 'Escape' && query !== '') {
+                event.stopPropagation()
+                setQuery('')
+              }
+            },
+          }),
+          filters.map(([value, key]) => h('button', {
+            key: value,
+            type: 'button',
+            className: 'dsb-filter',
+            'data-active': String(filter === value),
+            'aria-pressed': String(filter === value),
+            onClick: () => setFilter(value),
+          }, t(key))),
+        ),
+        narrowed ? h('div', { className: 'dsb-filter-meta' }, `${shown.length} / ${turns.length}`) : null,
+        shown.length === 0
+          ? h('div', { className: 'dsb-list' }, h('div', { className: 'dsb-item' }, h('span', { className: 'dsb-item-text' }, t('noMatches'))))
+          : shown.map((turn) => h('div', {
+            key: turn.n,
+            className: 'dsb-turn',
+            'data-tone': turnTone(turn),
+          },
+            h('span', { className: 'dsb-turn-n' }, `#${turn.n}`),
+            h('div', { className: 'dsb-turn-main' },
+              h('div', { className: 'dsb-turn-prompt', title: turn.prompts?.[0] ?? '' }, turn.prompts?.[0] ?? t('noGoal')),
+              h('div', { className: 'dsb-turn-outcome', title: turn.outcome ?? '' }, turn.outcome ?? `${describeEnd(t, turn)}${turn.errorCode ? ` (${turn.errorCode})` : ''}`),
+            ),
+            h('div', { className: 'dsb-turn-meta' },
+              `${formatDuration(turn.ms)} · ${Number(turn.tools ?? 0)} ${t('tools')}`,
+              Number(turn.fails ?? 0) > 0 ? ` · ${Number(turn.fails)} ${t('failed')}` : '',
+              turn.compacted === true ? h('span', { className: 'dsb-turn-tag' }, t('compacted')) : null,
+            ),
           ),
-          h('div', { className: 'dsb-turn-meta' },
-            `${formatDuration(turn.ms)} · ${Number(turn.tools ?? 0)} ${t('tools')}`,
-            Number(turn.fails ?? 0) > 0 ? ` · ${Number(turn.fails)} ${t('failed')}` : '',
-          ),
-        )),
+        ),
       )
     }
 
@@ -1015,6 +1169,7 @@ window.__ModuleLoader__.load({
       const failureTotal = Math.max(0, finite(stats.failures))
       const failureHard = Math.max(0, finite(stats.hardFailures))
       const failureSoft = Math.max(0, failureTotal - failureHard)
+      const compactions = Math.max(0, finite(data.compactions))
       return h(React.Fragment, null,
         h('div', { className: 'dsb-hero' },
           h('div', { className: 'dsb-hero-top' },
@@ -1041,6 +1196,9 @@ window.__ModuleLoader__.load({
               h('div', { className: 'dsb-fact' }, h('span', { className: 'dsb-fact-label' }, t('avgTurn')), h('span', { className: 'dsb-fact-value' }, formatDuration(avg))),
               h('div', { className: 'dsb-fact' }, h('span', { className: 'dsb-fact-label' }, t('toolCalls')), h('span', { className: 'dsb-fact-value' }, String(finite(stats.tools)))),
               h('div', { className: 'dsb-fact' }, h('span', { className: 'dsb-fact-label' }, t('turns')), h('span', { className: 'dsb-fact-value' }, String(turnCount))),
+              compactions > 0
+                ? h('div', { className: 'dsb-fact' }, h('span', { className: 'dsb-fact-label' }, t('compactions')), h('span', { className: 'dsb-fact-value' }, String(compactions)))
+                : null,
             )
             : null,
         ),
@@ -1133,6 +1291,7 @@ window.__ModuleLoader__.load({
       const t = props.t
       const data = props.data ?? EMPTY
       const open = props.open
+      const native = props.native === true
       const count = (data.open ?? []).length
       const tone = toneOf(data)
       const label = `${t('chipTitle')}${count > 0 ? ` · ${count}` : ''}`
@@ -1141,9 +1300,9 @@ window.__ModuleLoader__.load({
         className: 'dsb-chip',
         title: data.goal === '' ? label : `${label} — ${data.goal}`,
         'aria-label': label,
-        'aria-expanded': String(open),
-        'data-open': String(open),
-        onClick: () => setOpen(!store.open),
+        'aria-expanded': native ? undefined : String(open),
+        'data-open': String(!native && open),
+        onClick: props.onOpen ?? (() => setOpen(!store.open)),
       },
         h(Icon, { name: 'brief', size: 13 }),
         h('span', { className: 'dsb-dot', 'data-tone': tone }),
@@ -1153,6 +1312,7 @@ window.__ModuleLoader__.load({
 
     function ChipReader(props) {
       const open = useOpen()
+      const native = useExternal((state) => state.native)
       const translate = useExternal((state) => state.translate)
       const projected = props.useProjection(KEY, (value) => value)
       const data = projected ?? undefined
@@ -1160,13 +1320,14 @@ window.__ModuleLoader__.load({
         if (data !== undefined) setData(data)
       }, [projected])
       if (data === undefined) return null
-      return h(ChipView, { data, open, t: translate })
+      return h(ChipView, { data, open, native, t: translate, onOpen: openBrief })
     }
 
     function ChipFallback(props) {
       const open = useOpen()
+      const native = useExternal((state) => state.native)
       const data = useData()
-      return h(ChipView, { data, open, t: store.translate })
+      return h(ChipView, { data, open, native, t: store.translate, onOpen: openBrief })
     }
 
     function BriefChip(props) {
@@ -1255,71 +1416,56 @@ window.__ModuleLoader__.load({
       return h(PanelView, { data, t: translate })
     }
 
-    /**
-     * Read one session's projection for the better-sidebar tab. The tab is not a
-     * slot entry, so it cannot receive `useProjection`; it borrows the retained
-     * session binding instead and re-attaches when the session catalog changes.
-     */
-    function useSessionBrief(ctx, sessionId) {
-      const read = () => {
-        try {
-          const binding = ctx.sessions.binding(sessionId)
-          const face = binding?.session?.projections?.faceOf?.(KEY)
-          return face?.getSnapshot?.()
-        } catch {
-          return undefined
-        }
+    const TAB_ID = 'dsh-session-brief'
+    const TAB_KIND = 'session-brief'
+
+    /** Projection-bound native body; the framework supplies `useProjection`. */
+    function NativeTabProjection(props) {
+      const projected = props.useProjection(KEY, (value) => value)
+      if (projected === undefined) {
+        return h('div', { className: 'dsb-tab' }, h('div', { className: 'dsb-tab-empty' }, props.t('tabEmpty')))
       }
-      const [value, setValue] = React.useState(read)
-      React.useEffect(() => {
-        let detach
-        const attach = () => {
-          if (typeof detach === 'function') detach()
-          detach = undefined
-          let binding
-          try {
-            binding = ctx.sessions.binding(sessionId)
-          } catch {
-            binding = undefined
-          }
-          const face = binding?.session?.projections?.faceOf?.(KEY)
-          if (face === undefined) {
-            setValue(undefined)
-            return
-          }
-          const apply = () => setValue(face.getSnapshot())
-          apply()
-          const unsubscribe = face.subscribe(apply)
-          detach = () => unsubscribe()
-        }
-        attach()
-        let off
-        try {
-          off = ctx.sessions.list?.subscribe?.(attach)
-        } catch {
-          off = undefined
-        }
-        return () => {
-          if (typeof detach === 'function') detach()
-          if (typeof off === 'function') off()
-        }
-      }, [sessionId])
-      return value
+      return h('div', { className: 'dsb-tab' }, h(BriefView, { data: projected, t: props.t, showClose: false }))
     }
 
-    function TabView(props) {
-      const { ctx, sessionId } = props
-      const t = props.t
-      const data = useSessionBrief(ctx, sessionId)
-      React.useEffect(() => {
-        if (data !== undefined) setData(data)
-      }, [data])
-      if (data === undefined) {
+    /** The native sidebar page body; the framework supplies the projection hook. */
+    function NativeTabBody(props) {
+      const t = useExternal((state) => state.translate)
+      if (typeof props.useProjection !== 'function') {
         return h('div', { className: 'dsb-tab' }, h('div', { className: 'dsb-tab-empty' }, t('tabEmpty')))
       }
-      return h('div', { className: 'dsb-tab' },
-        h(BriefView, { data, t, showClose: false }),
+      return h(NativeTabProjection, { useProjection: props.useProjection, t })
+    }
+
+    /** The chip title in the native sidebar, localized on every locale change. */
+    function NativeTabTitle() {
+      const t = useExternal((state) => state.translate)
+      return h('span', { className: 'dsb-native-title' },
+        h(Icon, { name: 'brief', size: 14 }),
+        h('span', null, t('tab')),
       )
+    }
+
+    /** A clickable source line above a user message injected by the resume path. */
+    function ResumeOrigin() {
+      const t = useExternal((state) => state.translate)
+      return h('button', {
+        type: 'button',
+        className: 'dsb-origin',
+        title: t('openBrief'),
+        onClick: openBrief,
+      },
+        h(Icon, { name: 'brief', size: 11 }),
+        h('span', null, t('resumeOrigin')),
+      )
+    }
+
+    /** Chain selector: only the resume messages this plugin injected get the line. */
+    function resumeOriginSelector(owner) {
+      if (owner?.kind !== 'user') return null
+      const source = owner?.source
+      if (source === null || typeof source !== 'object') return null
+      return source.kind === 'session-brief' ? source : null
     }
 
     function Guarded(Component, fallback) {
@@ -1377,8 +1523,6 @@ window.__ModuleLoader__.load({
           }
         }, 'session-brief: styles')
 
-        const t = () => store.translate
-
         ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
           name: 'conversation.session.header.utilities',
           id: 'session-brief',
@@ -1393,16 +1537,41 @@ window.__ModuleLoader__.load({
           locale: NS,
         }, Guarded(BriefPanel, () => null)))
 
-        ctx.inject(['betterSidebar'], (scope) => {
-          scope.effect(() => scope.betterSidebar.registerTab({
-            id: 'session-brief',
-            title: t()('tab'),
-            component: ({ scope: tabScope }) => h(TabView, {
-              ctx: scope,
-              sessionId: tabScope?.sessionId,
-              t: t(),
-            }),
-          }), 'session-brief: better-sidebar tab')
+        ctx.slots.inject('conversation.chat.user.before', () => ctx.slots.register({
+          name: 'conversation.chat.user.before',
+          select: resumeOriginSelector,
+        }, Guarded(ResumeOrigin, () => null)))
+
+        ctx.inject(['sidebarRight', 'sidebarRightTabs'], (scope) => {
+          scope.effect(() => scope.sidebarRightTabs.register({
+            id: TAB_ID,
+            kind: TAB_KIND,
+            priority: 'extension',
+            title: () => store.translate('tab'),
+            guide: [{
+              id: 'session-brief',
+              order: 60,
+              title: () => store.translate('tab'),
+              description: () => store.translate('guideDescription'),
+            }],
+          }), 'session-brief: native sidebar type')
+
+          scope.effect(() => scope.slots.inject('sidebar.right.pane.tab', () => scope.slots.register({
+            name: 'sidebar.right.pane.tab',
+            key: TAB_ID,
+            locale: NS,
+          }, Guarded(NativeTabBody, () => h('div', { className: 'dsb-tab' },
+            h('div', { className: 'dsb-tab-empty' }, store.translate('tabEmpty')))))), 'session-brief: native sidebar body')
+
+          scope.effect(() => scope.slots.inject('sidebar.right.pane.tab.title', () => scope.slots.register({
+            name: 'sidebar.right.pane.tab.title',
+            key: TAB_ID,
+          }, Guarded(NativeTabTitle, () => h('span', { className: 'dsb-native-title' }, store.translate('tab'))))), 'session-brief: native sidebar title')
+
+          scope.effect(() => {
+            setNative(true, () => scope.sidebarRight.openTab(TAB_KIND))
+            return () => setNative(false, null)
+          }, 'session-brief: native sidebar availability')
         })
       },
       /**
@@ -1411,6 +1580,9 @@ window.__ModuleLoader__.load({
        */
       __test: {
         preview: { BriefView, PanelView, ChipView, CSS, DICT },
+        filterTurns,
+        cacheReusePercent,
+        resumeOriginSelector,
         niceMax,
         sparklinePath,
         donutSegments,

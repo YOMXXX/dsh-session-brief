@@ -2,6 +2,31 @@
 
 Keep a Changelog; semantic versioning.
 
+## 0.3.0 — 2026-12-17
+
+DSH 0.3.0-rc.2 compatibility and a native Sidebar UI.
+
+- **Native right sidebar**: registers the `dsh-session-brief` page type (kind `session-brief`)
+  through `ctx.sidebarRightTabs`, with its body/title in `sidebar.right.pane.tab` and
+  `sidebar.right.pane.tab.title` plus a guide entry. The header chip opens/focuses it.
+- **Overlay fallback**: when the optional `sidebarRight` / `sidebarRightTabs` services are
+  unavailable, the chip still toggles the `shell.overlay` panel. The old better-sidebar
+  integration and its private session-binding reads are removed.
+- **Timeline tools**: search over prompts/outcomes/edits/visible commands/failures and All,
+  Failures, Edits and Compacted filter chips, with a visible match count.
+- **More facts**: the hero reports compactions; the token card reports cache-read reuse; turns
+  carry a compacted tag.
+- **Resume decoration**: resume messages (`source.kind = 'session-brief'`) get a source line
+  above the message that opens the brief.
+- **Origin safety**: `side` sessions join subagents and forks in never writing a journal or
+  receiving an automatic resume.
+- **Current contracts**: `engines.dsh` and DSH peer dependencies target `^0.3.0-rc.2`; the
+  projection registration result is explicitly observed through `Promise.resolve`; styles use
+  only current theme tokens.
+- **Tests**: manifest/theme-token/native-slot compatibility checks, thenable registration,
+  search/filter helpers, cache share, compaction counts, and origin-safety regressions.
+  106 unit tests.
+
 ## 0.2.0 — 2026-11-30
 
 The Session Pulse UI.

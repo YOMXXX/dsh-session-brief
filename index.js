@@ -3,8 +3,8 @@
  *
  * The Host half folds committed session events into one bounded brief, writes
  * a private journal on completed turns, and injects the previous journal into a
- * fresh session. The browser half renders the brief in better-sidebar (when it
- * is installed) or as a header chip with a full panel.
+ * fresh session. The browser half renders the brief in the native right sidebar
+ * (or as a header chip with a full overlay fallback).
  *
  * @module dsh-session-brief
  */
@@ -110,7 +110,8 @@ export function apply(ctx, config) {
   const writeTurnJournal = (session, turn) => {
     if (!enabled() || journalMode() === 'off') return
     if (session?.header === undefined || session.header === null) return
-    if (session.header.origin === 'subagent') return
+    // Side conversations and subagents are not workspaces to resume later.
+    if (session.header.origin === 'subagent' || session.header.origin === 'side') return
     if (typeof session.header.parentSession === 'string' && session.header.parentSession !== '') return
     if (number(session.inheritedEventCount, 0) > 0) return
     if (typeof turn !== 'number' || turn <= 0) return

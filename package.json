@@ -1,7 +1,7 @@
 {
   "name": "dsh-session-brief",
-  "version": "0.2.0",
-  "description": "A zero-LLM session brief for DeepSeek Harness: a live Session Pulse dashboard (turn, token, file and failure charts), a copyable handoff, and a private journal the next session can resume from.",
+  "version": "0.3.0",
+  "description": "A zero-LLM session brief for DeepSeek Harness: a live Session Pulse dashboard in the native sidebar, a copyable handoff, and a private journal the next session can resume from.",
   "type": "module",
   "license": "MIT",
   "author": "liguanchen",
@@ -21,7 +21,6 @@
     "icon.svg",
     "docs/DETAIL.md",
     "docs/DETAIL.zh.md",
-    "docs/BETTER-SIDEBAR.md",
     "docs/preview.svg",
     "README.md",
     "README.zh.md",
@@ -39,13 +38,13 @@
     "resume",
     "dashboard",
     "charts",
-    "better-sidebar"
+    "right-sidebar"
   ],
   "engines": {
-    "dsh": "^0.2.3-alpha.2"
+    "dsh": "^0.3.0-rc.2"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "^0.2.3-alpha.2",
+    "@deepseek-ai/dsh-llm": "^0.3.0-rc.2",
     "@deepseek-ai/schemastery": "^3.20.0-alpha.1"
   },
   "scripts": {

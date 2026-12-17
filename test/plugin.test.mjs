@@ -63,6 +63,13 @@ function fakeContext(options = {}) {
         return {
           register(value) {
             definition = value
+            if (options.thenable === true) {
+              return {
+                then(resolve, reject) { return Promise.resolve(handle).then(resolve, reject) },
+                catch(reject) { return Promise.resolve(handle).catch(reject) },
+                finally(callback) { return Promise.resolve(handle).finally(callback) },
+              }
+            }
             return Promise.resolve(handle)
           },
         }
@@ -183,6 +190,7 @@ test('journal writes are skipped for subagents, forks and short sessions', async
   try {
     for (const options of [
       { cwd: workspace, origin: 'subagent' },
+      { cwd: workspace, origin: 'side' },
       { cwd: workspace, parentSession: 'session-parent' },
       { cwd: workspace, inheritedEventCount: 5 },
     ]) {
@@ -200,6 +208,14 @@ test('journal writes are skipped for subagents, forks and short sessions', async
   } finally {
     await rm(workspace, { recursive: true, force: true })
   }
+})
+
+test('a callable thenable projection registration still enables /brief', async () => {
+  const fake = fakeContext({ thenable: true })
+  plugin.apply(fake.ctx, CONFIG)
+  const result = await fake.commands[0].handler({ agent: { id: fake.session.id }, rawInput: 'status' })
+  assert.equal(result.kind, 'success')
+  assert.match(result.text, /Session brief: 3 turns/)
 })
 
 test('agent/created skips resume when no journal exists and never throws', async () => {

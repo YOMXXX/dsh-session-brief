@@ -58,6 +58,7 @@ test('eligibleForResume only accepts a fresh human startup session', () => {
   assert.equal(eligibleForResume(base, { ...CONFIG, resume: false }), false)
   assert.equal(eligibleForResume(base, CONFIG, { resume: false }), false)
   assert.equal(eligibleForResume({ ...base, agent: { session: { header: { origin: 'subagent' } } } }, CONFIG), false)
+  assert.equal(eligibleForResume({ ...base, agent: { session: { header: { origin: 'side' } } } }, CONFIG), false)
   assert.equal(eligibleForResume({ ...base, agent: { session: { header: { parentSession: 'session-p' } } } }, CONFIG), false)
   assert.equal(eligibleForResume({ ...base, agent: { session: { header: {}, inheritedEventCount: 3 } } }, CONFIG), false)
 })

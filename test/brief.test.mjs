@@ -191,6 +191,9 @@ test('compaction checkpoints are not prompts and shadowed turns are marked', () 
   ])
   assert.equal(state.turns[0].compacted, true)
   assert.deepEqual(state.turns.map((turn) => turn.prompts), [['first'], ['second']])
+  const view = createView({ journalMode: 'private' })(state)
+  assert.equal(view.compactions, 1)
+  assert.equal(ViewSchema.parse(view).compactions, 1)
 })
 
 test('a replaced tool result is counted once', () => {

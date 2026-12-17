@@ -120,6 +120,57 @@ test('tokenTotal prefers the segment sum over the reported total', () => {
   assert.equal(chart.tokenTotal(undefined), 0)
 })
 
+test('cacheReusePercent reports cache reads as a bounded share of the total', () => {
+  assert.equal(chart.cacheReusePercent({ input: 30, output: 20, cacheRead: 50, cacheWrite: 0 }), 50)
+  assert.equal(chart.cacheReusePercent({ input: 10, cacheRead: 90 }), 90)
+  assert.equal(chart.cacheReusePercent({ input: 75, cacheRead: 25, total: 100 }), 25)
+  assert.equal(chart.cacheReusePercent({}), null)
+  assert.equal(chart.cacheReusePercent(undefined), null)
+})
+
+test('filterTurns searches prompts, outcomes, edits, commands and failures', () => {
+  const turns = [
+    { n: 1, prompts: ['fix login'], outcome: 'done', edits: [], fails: 0, compacted: false },
+    { n: 2, prompts: ['run tests'], outcome: 'two failures', edits: ['src/auth.ts'], fails: 2, compacted: true },
+    { n: 3, prompts: ['tidy docs'], outcome: 'done', edits: [], fails: 0, compacted: false },
+  ]
+  const context = {
+    commands: [{ turn: 2, text: 'pnpm test --filter auth' }, { turn: 1, text: 'git status' }],
+    failures: [{ turn: 2, label: 'pnpm test', reason: 'AssertionError' }],
+  }
+
+  assert.deepEqual(chart.filterTurns(turns, '', 'all').map((turn) => turn.n), [1, 2, 3])
+  assert.deepEqual(chart.filterTurns(turns, 'AUTH', 'all', context).map((turn) => turn.n), [2])
+  assert.deepEqual(chart.filterTurns(turns, 'git status', 'all', context).map((turn) => turn.n), [1])
+  assert.deepEqual(chart.filterTurns(turns, 'assertion AUTH', 'all', context).map((turn) => turn.n), [2])
+  assert.deepEqual(chart.filterTurns(turns, '', 'failures', context).map((turn) => turn.n), [2])
+  assert.deepEqual(chart.filterTurns(turns, '', 'edits', context).map((turn) => turn.n), [2])
+  assert.deepEqual(chart.filterTurns(turns, '', 'compacted', context).map((turn) => turn.n), [2])
+  assert.deepEqual(chart.filterTurns(turns, '', 'unknown', context).map((turn) => turn.n), [1, 2, 3])
+  assert.deepEqual(chart.filterTurns(turns, 'nothing', 'all', context), [])
+  assert.deepEqual(chart.filterTurns(undefined, '', 'all', context), [])
+})
+
+test('resumeOriginSelector only decorates this plugin resume messages', () => {
+  const source = { kind: 'session-brief' }
+  assert.equal(chart.resumeOriginSelector({ kind: 'user', source }), source)
+  assert.equal(chart.resumeOriginSelector({ kind: 'user', source: { kind: 'user' } }), null)
+  assert.equal(chart.resumeOriginSelector({ kind: 'steering', source }), null)
+  assert.equal(chart.resumeOriginSelector({ kind: 'user' }), null)
+  assert.equal(chart.resumeOriginSelector(undefined), null)
+})
+
+test('the English and Chinese dictionaries carry the same keys', () => {
+  assert.deepEqual(
+    Object.keys(chart.preview.DICT.en).sort(),
+    Object.keys(chart.preview.DICT.zh).sort(),
+  )
+  for (const key of ['search', 'filterAll', 'filterFailures', 'filterEdits', 'filterCompacted', 'compactions', 'cacheReuse', 'resumeOrigin']) {
+    assert.equal(typeof chart.preview.DICT.en[key], 'string')
+    assert.equal(typeof chart.preview.DICT.zh[key], 'string')
+  }
+})
+
 test('failureMix splits hard, soft and resolved failures', () => {
   const mix = chart.failureMix([
     { severity: 'hard', resolved: false },

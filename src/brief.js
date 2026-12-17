@@ -657,6 +657,7 @@ export function createView(config) {
       planMode: state.planMode,
       subagent: state.subagent,
       fork: state.fork,
+      compactions: state.turns.filter((turn) => turn.compacted === true).length,
       stats: { ...state.stats, tokens: { ...state.stats.tokens } },
       totals: { ...state.totals },
       open,

@@ -28,11 +28,10 @@ const REQUIRED = [
   'LICENSE',
   'docs/DETAIL.md',
   'docs/DETAIL.zh.md',
-  'docs/BETTER-SIDEBAR.md',
   'docs/preview.svg',
 ]
 const FORBIDDEN_PREFIXES = ['test/', 'test-support/', '.github/', 'scripts/']
-const FORBIDDEN_FILES = ['docs/pr-body.md', 'docs/RELEASE.md', 'docs/awesome-entry.yml']
+const FORBIDDEN_FILES = ['docs/pr-body.md', 'docs/RELEASE.md', 'docs/awesome-entry.yml', 'docs/BETTER-SIDEBAR.md']
 
 let info
 try {

@@ -12,7 +12,7 @@ export function eligibleForResume(payload, config, runtime = {}) {
   if (payload?.source !== 'startup') return false
   const header = payload?.agent?.session?.header
   if (header === undefined || header === null) return false
-  if (header.origin === 'subagent') return false
+  if (header.origin === 'subagent' || header.origin === 'side') return false
   if (typeof header.parentSession === 'string' && header.parentSession !== '') return false
   const inherited = payload?.agent?.session?.inheritedEventCount
   if (typeof inherited === 'number' && inherited > 0) return false
