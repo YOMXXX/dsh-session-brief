@@ -43,7 +43,7 @@ YAML file (`docs/awesome-entry.yml`); the READMEs there are generated.
 dsh plugin --profile market-check add dsh-session-brief
 ```
 
-In a clean DSH 0.3.0-rc.2+ profile: install → enable → run three turns → open the brief from the
+In a clean DSH 0.4.0-rc.1+ profile (or DSH 0.3.0-rc.2+): install → enable → run three turns → open the brief from the
 header chip and from the sidebar guide → check the hero, the four KPI tiles, the turn pulse, the
 token donut, the file ranking and the failure card → use the timeline search and filters →
 copy the handoff → start a new session in the same workspace and confirm the journal context line

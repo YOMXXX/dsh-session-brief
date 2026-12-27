@@ -184,11 +184,11 @@ npm run pack:check   # confirm the tarball contents
 
 ## Compatibility
 
-- DSH `^0.3.0-rc.2` (targeted and verified on `0.3.0-rc.2`).
+- DSH `^0.3.0-rc.2 || ^0.4.0-rc.1` (targets the DSH 0.3 and 0.4 lines; verified on `0.4.0-rc.1`).
 - Requires no `dsh-better-sidebar`; the native DSH right sidebar replaces that integration. When
   the optional `sidebarRight` / `sidebarRightTabs` services are unavailable the chip + overlay
   fallback still works.
-- The manifest targets DSH 0.3 only; DSH 0.2.x is no longer supported.
+- The manifest supports DSH 0.3 and 0.4; DSH 0.2.x is no longer supported.
 
 ## License
 

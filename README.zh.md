@@ -154,9 +154,9 @@ npm run pack:check   # 检查 tarball 内容
 
 ## 兼容
 
-- DSH `^0.3.0-rc.2`（目标版本并在 `0.3.0-rc.2` 上验证）。
+- DSH `^0.3.0-rc.2 || ^0.4.0-rc.1`（面向 DSH 0.3 与 0.4，已在 `0.4.0-rc.1` 上验证）。
 - 不再依赖 `dsh-better-sidebar`，改用 DSH 官方右侧边栏。可选的 `sidebarRight` / `sidebarRightTabs` 服务缺失时，药丸 + overlay 回退仍可用。
-- manifest 只面向 DSH 0.3，不再支持 0.2.x。
+- manifest 支持 DSH 0.3 与 0.4，不再支持 0.2.x。
 
 ## License
 
