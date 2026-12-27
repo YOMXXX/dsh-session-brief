@@ -24,7 +24,7 @@ and marks compacted turns. The panel uses two chart columns, the sidebar tab col
 `prefers-reduced-motion` disables the entrance animations. No chart library, no build, no network;
 all colors use current DSH theme tokens.
 
-**Verified locally.** DSH 0.3.0-rc.2 compatibility: the manifest ranges accept the running release,
+**Verified locally.** DSH 0.4.0-rc.1 compatibility: the manifest ranges accept the running release,
 the native sidebar type/body/title/guide and the chip overlay fallback are registered, and the
 projection registration result is explicitly observed. The fold is checked against a real
 1,752-event session: goal, 6 turns, 31 files, 9 failures (after fixing exit-code detection), token

@@ -2,6 +2,18 @@
 
 Keep a Changelog; semantic versioning.
 
+## 0.4.0 — 2026-12-27
+
+DSH 0.4.0-rc.1 compatibility.
+
+- `engines.dsh` and the DSH peer dependency now accept `^0.3.0-rc.2 || ^0.4.0-rc.1`: the manifest
+  supports both the DSH 0.3 line and DSH 0.4.0-rc.1.
+- Checked against the DSH 0.4 upgrade guides: the `agent/created` payload, `ctx.get('agents').get`,
+  `workingDirectory.get`, `createUserMessage`, `agent.inject`, projection registration, the native
+  `sidebarRight` / `sidebarRightTabs` services and the conversation/overlay client slots remain
+  compatible. The resume-origin stylesheet does not read the removed transcript width variables.
+- 106 unit tests green.
+
 ## 0.3.0 — 2026-12-17
 
 DSH 0.3.0-rc.2 compatibility and a native Sidebar UI.
